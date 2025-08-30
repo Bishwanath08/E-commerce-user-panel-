@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="productGridFragment" class="row " th:if="${products != null}">
+    <!-- Product Grid -->
+    <div class="col-md-4 mb-4" th:each="product : ${products}">
+        <a th:href="@{/products/detail/{productId}(productId=${product.id})}"
+           class="text-decoration-none text-dark">
+            <div class="card h-100 hover-shadow">
+                <img th:src="@{/products/images/{filename}(filename=${product.image})}"
+                     class="card-img-top"
+                     th:alt="${product.productName}"/>
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${product.productName}">Product Name</h5>
+                    <p class="card-text" th:text="${product.description}">Description</p>
+
+                    <div class="card-text fw-bold">
+                        <span th:if="${product.isOnSale()}">
+                            <span class="text-muted text-decoration-line-through me-2">
+                                ₹ <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')}">Original Price</span>
+                            </span>
+                            <span class="text-danger">
+                                ₹ <span
+                                    th:text="${#numbers.formatDecimal(product.getDiscountPrice(), 0, 'COMMA', 2, 'POINT')}">Discounted Price</span>
+                            </span>
+                            <span class="badge bg-success ms-2"
+                                  th:text="${#numbers.formatDecimal(product.discount, 0, 'COMMA', 0, 'POINT') + '% OFF'}">20% OFF</span>
+                        </span>
+                        <span th:unless="${product.isOnSale()}">
+                            ₹ <span
+                                th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')}">Price</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

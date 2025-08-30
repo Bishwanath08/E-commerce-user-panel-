@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up</title>
+    <!-- Include your main CSS and login-signUp.css (for styling the forms) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/login-signUp.css}"/>
+
+<!--    <meta name="_csrf" th:content="${_csrf.token}" th:if="${_csrf} != null"/>-->
+<!--    <meta name="_csrf_header" th:content="${_csrf.headerName}" th:if="${_csrf} != null"/>-->
+</head>
+<body>
+<div th:insert="~{fragments/header}"></div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="login-signup-md-8">
+            <div class="card p-4">
+                <div id="auth-messages" class="mb-3"></div> <!-- Message display area -->
+
+                <section class="user">
+                    <div class="user_options-container">
+                        <div class="user_options-text">
+                            <div class="user_options-unregistered">
+                                <h2 class="user_unregistered-title">Don't have an account?</h2>
+                                <p class="user_unregistered-text">Register with your mobile number to get started!</p>
+                                <button class="user_unregistered-signup" id="signup-button">Sign up</button>
+                            </div>
+                            <div class="user_options-registered">
+                                <h2 class="user_registered-title">Have an account?</h2>
+                                <p class="user_registered-text">Log in securely with your mobile and OTP.</p>
+                                <button class="user_registered-login" id="login-button">Log In</button>
+                            </div>
+                        </div>
+
+                        <div class="user_options-forms" id="user_options-forms">
+                            <!-- Login Form -->
+                            <div class="user_forms-login">
+                                <h2 class="forms_title">Login</h2>
+                                <form class="forms_form" id="login-form">
+                                    <input type="hidden" id="redirectUrl" th:if="${redirectUrl}" th:value="${redirectUrl}" />
+                                    <fieldset class="forms_fieldset">
+                                        <div class="forms_field">
+                                            <input type="text" placeholder="Mobile Number" class="forms_field-input" id="loginIdentifier" required autofocus />
+                                        </div>
+                                        <div class="forms_field" id="loginOtpField" style="display: none;">
+                                            <input type="text" placeholder="OTP" class="forms_field-input" id="loginOtp" />
+                                        </div>
+                                    </fieldset>
+                                    <div class="forms_buttons">
+                                        <button type="button" class="forms_buttons-forgot" id="loginResendOtp" style="display: none;">Resend OTP</button>
+                                        <input type="submit" value="Send OTP" class="forms_buttons-action" id="loginSubmit">
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Sign Up Form -->
+                            <div class="user_forms-signup">
+                                <h2 class="forms_title">Sign Up</h2>
+                                <form class="forms_form" id="signup-form">
+                                    <fieldset class="forms_fieldset">
+                                        <div class="forms_field">
+                                            <input type="text" placeholder="Mobile Number" class="forms_field-input" id="signupIdentifier" required />
+                                        </div>
+                                        <div id="signup-details-fields">
+                                            <div class="forms_field">
+                                                <input type="text" placeholder="Username" class="forms_field-input" id="signupUsername" required />
+                                            </div>
+                                            <div class="forms_field">
+                                                <input type="text" placeholder="Full Name" class="forms_field-input" id="signupName" required />
+                                            </div>
+                                            <div class="forms_field">
+                                                <input type="email" placeholder="Email" class="forms_field-input" id="signupEmail" required />
+                                            </div>
+                                            <div class="forms_field">
+                                                <input type="text" placeholder="Address" class="forms_field-input" id="signupAddress" />
+                                            </div>
+<!--                                            <div class="forms_field">-->
+<!--                                                <input type="text" placeholder="City" class="forms_field-input" id="signupCity" />-->
+<!--                                            </div>-->
+<!--                                            <div class="forms_field">-->
+<!--                                                <input type="text" placeholder="Zip Code" class="forms_field-input" id="signupZipCode" />-->
+<!--                                            </div>-->
+                                        </div>
+                                        <div class="forms_field" id="signupOtpField" style="display: none;">
+                                            <input type="text" placeholder="OTP" class="forms_field-input" id="signupOtp" />
+                                        </div>
+                                    </fieldset>
+                                    <div class="forms_buttons">
+                                        <button type="button" class="forms_buttons-forgot" id="signupResendOtp" style="display: none;">Resend OTP</button>
+                                        <input type="submit" value="Sign up" class="forms_buttons-action" id="signupSubmit">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+    <div id="dynamic-content-area" style="display: none;"></div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/utils.js}"></script>
+
+<!-- Your main login/signup JavaScript -->
+<script th:src="@{/js/login-signUp.js}"></script>
+
+</body>
+</html>

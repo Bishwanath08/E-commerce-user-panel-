@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Sidebar Dropdown</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" th:href="@{/css/login-signUp.css}"/>
+
+
+</head>
+<body>
+
+<div class="container-fluid mb-5">
+    <div class="row border-top px-xl-5">
+
+        <!-- Sidebar -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <button class="btn bg-primary text-white w-100 d-flex justify-content-between align-items-center"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#navbar-vertical"
+                    aria-expanded="true">
+                <h5 class="m-0">Categories</h5>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+
+            <nav id="navbar-vertical"
+                 class="collapse show navbar navbar-vertical navbar-light p-0 border border-top-0 border-bottom-0">
+                <div class="navbar-nav w-100 overflow-hidden" style="height: 800px;">
+                    <ul class="list-unstyled w-100 m-0">
+                        <li th:each="category, catStat : ${categories}" class="mb-2">
+                            <!-- Category Toggle -->
+                            <a class="dropdown-item d-flex justify-content-between align-items-center"
+                               data-bs-toggle="collapse"
+                               th:href="'#subCategoryCollapse' + ${catStat.index}">
+                                <span th:text="${category.title}">Category</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </a>
+
+                            <!-- Subcategory List -->
+                            <ul class="collapse list-unstyled ps-3"
+                                th:id="'subCategoryCollapse' + ${catStat.index}">
+                                <li th:each="sub : ${category.subCategoryId}">
+                                    <a th:href="@{'/products/subcategory/' + ${sub.id}}"
+                                       class="dropdown-item d-flex justify-content-between align-items-center">
+                                        <span th:text="${sub.subCategoryTitle}">Subcategory</span>
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Navigation -->
+        <div class="col-lg-9">
+            <nav class="navbar navbar-expand-lg bg-light navbar-light py-3 py-lg-0 px-0">
+                <a href="#" class="text-decoration-none d-block d-lg-none">
+                    <h1 class="m-0 display-5 font-weight-semi-bold">
+                        <span class="text-primary font-weight-bold border px-3 mr-1">E</span>Shopper
+                    </h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
+                    <div class="navbar-nav me-auto py-0">
+                        <a href="../dashboard.html" class="nav-item nav-link active">Home</a>
+                        <a href="shop.html" class="nav-item nav-link">Shop</a>
+                        <a href="detail.html" class="nav-item nav-link">Shop Detail</a>
+                        <div class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                            <div class="dropdown-menu rounded-0 m-0">
+                                <a href="cart.html" class="dropdown-item">Shopping Cart</a>
+                                <a href="checkout.html" class="dropdown-item">Checkout</a>
+                            </div>
+                        </div>
+                        <a href="contact.html" class="nav-item nav-link">Contact</a>
+                    </div>
+
+                </div>
+            </nav>
+
+            <!-- THIS IS WHERE YOU INCLUDE THE FRAGMENT -->
+            <div th:replace="~{fragments/product_list :: productGridFragment}"></div>
+            <!-- Insert the product details fragment here -->
+
+            <div th:insert="~{fragments/product-detail :: productDetailContent}"></div>
+                <!-- The content of product_detail.html will be placed here -->
+        </div>
+    </div>
+</div>
+
+<!-- JS Scripts -->
+<script th:src="@{/js/main.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/product-detail.js}"></script>
+<script th:src="@{/js/login-signUp.js}"></script>
+</body>
+</html>

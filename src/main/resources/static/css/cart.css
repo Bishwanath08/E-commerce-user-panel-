@@ -1,0 +1,54 @@
+ /* General layout styles (as used in dashboard/product detail) */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .main-header {
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background-color: #fff;
+        }
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            padding-top: 0;
+        }
+        .sidebar-wrapper {
+            width: 250px;
+            flex-shrink: 0;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+            padding-top: 15px;
+            height: 100%;
+        }
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #ffffff;
+        }
+
+        /* Cart specific styles */
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .cart-table th, .cart-table td {
+            vertical-align: middle;
+        }
+        .quantity-input-cart {
+            width: 70px; /* Smaller width for quantity input in cart */
+            text-align: center;
+        }
+        .cart-summary {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
