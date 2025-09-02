@@ -21,21 +21,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let csrfToken = null;
     let csrfHeaderName = null;
 
-//    try {
-//        const csrfMeta = document.querySelector('meta[name="_csrf"]');
-//        const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
-//
-//        if (csrfMeta && csrfHeaderMeta) {
-//            csrfToken = csrfMeta.content;
-//            csrfHeaderName = csrfHeaderMeta.content;
-//        } else {
-//            console.warn("[modal_cart.js] CSRF meta tags not found. AJAX POST requests might fail if CSRF is enabled in Spring Security.");
-//            console.warn("Current page URL where CSRF meta tags are missing:", window.location.href);
-//        }
-//    } catch (e) {
-//        console.error("[modal_cart.js] Error retrieving CSRF meta tags:", e);
-//    }
-
     // --- Event Listener for View Cart Button ---
     if (viewCartModalButton) {
         viewCartModalButton.addEventListener('click', function(event) {

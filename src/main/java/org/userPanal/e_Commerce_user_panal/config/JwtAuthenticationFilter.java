@@ -52,7 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         jwt = authorizationHeader.substring(7);
 
         try {
-            mobileNumber = jwtTokenUtil.extractMobile(jwt);
+            mobileNumber = jwtTokenUtil.extractSubject(jwt);
 
 
             if (mobileNumber != null && SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -70,8 +70,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         filterChain.doFilter(request, response);
     }
-
-
-
 
 }

@@ -13,6 +13,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -59,62 +60,31 @@ public class SecurityConfig implements WebMvcConfigurer {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-
-        CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
-        requestHandler.setCsrfRequestAttributeName(null);
-
-        httpSecurity
-                .userDetailsService(myUserDetailsService)
-                .csrf(csrf -> csrf
-                        // CRITICAL: Use string patterns for ignoringRequestMatchers for simplicity and reliability
-                        .ignoringRequestMatchers(
-                                "/api/auth/login/send-otp",
-                                "/api/auth/login/verify-otp",
-                                "/api/auth/signup/send-otp",
-                                "/api/auth/signup/verify-otp",
-                                "/api/auth/resend-otp",
-                                "/products/add-to-cart-ajax", // Assuming this is public AJAX
-
-                                // Also ignore static resources for CSRF if they might receive POSTs
-                                "/css/**", "/js/**", "/images/**", "/uploads/**", "/favicon.ico"
-                        )
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(requestHandler)
-                )
-                .authorizeHttpRequests(authorize -> authorize
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-
-                        // Static Resources and Public Views
-                        .requestMatchers(
-                                "/", "/login", "/verifyOtp", "/dashboard", "/auth-model", // Your main public pages
-                                "/css/**", "/js/**", "/images/**", "/templates/**", "/fragments/**", "/static/**", "/uploads/**", "/favicon.ico" // Static resources
-                        ).permitAll()
-
-                        // Public Product Browsing and Public Cart Actions
+                        .requestMatchers("/", "/login", "/verifyOtp", "/dashboard", "/auth-model",
+                                "/css/**", "/js/**", "/images/**", "/templates/**",
+                                "/fragments/**", "/static/**", "/uploads/**", "/favicon.ico")
+                        .permitAll()
                         .requestMatchers("/category/**", "/subCategory/**", "/products/**", "/cart/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/cart/cart-content").permitAll()
                         .requestMatchers(HttpMethod.GET, "/cart/checkout-page").permitAll()
                         .requestMatchers(HttpMethod.POST, "/cart/update-quantity").permitAll()
                         .requestMatchers(HttpMethod.POST, "/cart/remove-item").permitAll()
-
-                        .requestMatchers("/cart/checkout").authenticated()
-                        .requestMatchers("/checkout").authenticated()
-                        .requestMatchers("/orders/**").authenticated()
-
+                        .requestMatchers(HttpMethod.POST, "/orders/place").authenticated()
+                        .requestMatchers("/cart/checkout", "/checkout").authenticated()
                         .anyRequest().authenticated()
                 )
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return httpSecurity.build();
+        return http.build();
     }
+
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -163,9 +133,9 @@ public class SecurityConfig implements WebMvcConfigurer {
             path += "/";
         }
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + path); // Serves from file system
+                .addResourceLocations("file:" + path);
 
-        // --- ADD THESE HANDLERS FOR YOUR STATIC ASSETS ---
+
         registry.addResourceHandler("/css/**")
                 .addResourceLocations("classpath:/static/css/");
 
@@ -175,8 +145,8 @@ public class SecurityConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("classpath:/static/images/");
 
-        // If you have any other static assets directly under /static
-        registry.addResourceHandler("/**") // This is a general handler for anything not caught by others
+
+        registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/", "classpath:/public/", "classpath:/resources/", "classpath:/META-INF/resources/");
     }
 

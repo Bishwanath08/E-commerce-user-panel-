@@ -37,8 +37,6 @@ public class TblProducts {
     @NotNull(message = "Discount Price is required.")
     @Min(value = 0, message = "Discount cannot be negative")
     @Max(value = 100, message = "Discount cannot exceed 100%")
-    private Double discountPrice;
-
     private Double discount;
 
     @NotNull(message = "Quantity is required")
@@ -58,7 +56,7 @@ public class TblProducts {
     @NotNull(message = "Image cannot be null")
     private String image;
 
-    private Long stock;
+
 
     @Transient
     public Double getDiscountPrice() {

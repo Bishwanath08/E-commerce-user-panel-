@@ -107,26 +107,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 return response.json();
             })
-            .then(data => {
-                if (data.success) {
-                    if (cartItemCountBadge && typeof data.cartItemCount !== 'undefined') {
-                        cartItemCountBadge.textContent = data.cartItemCount;
-                    }
-                    updateButtonState(true);
+                .then(data => {
+                    if (data.success) {
+                        if (cartItemCountBadge && typeof data.cartItemCount !== 'undefined') {
+                            cartItemCountBadge.textContent = data.cartItemCount;
+                        }
+                        updateButtonState(true);
 
-                    if (typeof window.loadCartContentIntoModal === 'function') {
-                        window.loadCartContentIntoModal();
+                        if (typeof window.loadCartContentIntoModal === 'function') {
+                            window.loadCartContentIntoModal();
+                        } else {
+                            alert(data.message || 'Product added to cart successfully!');
+                        }
                     } else {
-                        alert(data.message || 'Product added to cart successfully!');
+                        alert(data.message || 'Error adding product to cart.');
                     }
-                } else {
-                    alert(data.message || 'Error adding product to cart.');
-                }
-            })
-            .catch(error => {
-                console.error('[product-detail.js] Error adding to cart:', error);
-                alert('An unexpected error occurred: ' + error.message);
-            });
+                })
+                .catch(error => {
+                    console.error('[product-detail.js] Error adding to cart:', error);
+                    alert('An unexpected error occurred: ' + error.message);
+                });
         });
     }
 

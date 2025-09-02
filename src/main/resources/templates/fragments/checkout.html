@@ -36,27 +36,27 @@
                             <h5 class="mb-3">Shipping Address</h5>
                             <div class="row g-3 mb-4">
                                 <div class="col-md-6">
-                                    <label for="firstName" class="form-label">First Name</label>
+                                    <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="firstName" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="lastName" required>
                                 </div>
                                 <div class="col-12">
-                                    <label for="addressLine1" class="form-label">Address Line 1</label>
-                                    <input type="text" class="form-control" id="addressLine1" required>
+                                    <label for="addressLine1" class="form-label">Address Line 1<span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="addressLine1" required>
                                 </div>
                                 <div class="col-12">
                                     <label for="addressLine2" class="form-label">Address Line 2 <span class="text-muted">(Optional)</span></label>
                                     <input type="text" class="form-control" id="addressLine2">
                                 </div>
                                 <div class="col-md-5">
-                                    <label for="city" class="form-label">City</label>
+                                    <label for="city" class="form-label">City<span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="city" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="state" class="form-label">State</label>
+                                    <label for="state" class="form-label">State<span class="text-danger">*</span></label>
                                     <select class="form-select" id="state" required>
                                         <option value="">Choose...</option>
                                         <option>Andhra Pradesh</option>
@@ -98,15 +98,15 @@
                                     <div class="invalid-feedback">Please select a valid state.</div>
                                 </div>
                                 <div class="col-md-3">
-                                    <label for="zipCode" class="form-label">Zip</label>
+                                    <label for="zipCode" class="form-label">Zip<span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="zipCode" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="phoneNumber" class="form-label">Phone Number</label>
-                                    <input type="tel" class="form-control" id="phoneNumber" required>
+                                    <label for="mobileNumber" class="form-label">Phone Number<span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="mobileNumber" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="email" class="form-label">Email</label>
+                                    <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
                                     <input type="email" class="form-control" id="email" required>
                                 </div>
                             </div>
@@ -114,21 +114,22 @@
                             <h5 class="mb-3">Payment Method</h5>
                             <div class="my-3">
                                 <div class="form-check">
-                                    <input id="credit" name="paymentMethod" type="radio" class="form-check-input" checked>
+                                    <input id="credit" value="CREDIT_CARD" name="paymentMethod" type="radio" class="form-check-input" checked>
                                     <label class="form-check-label" for="credit">Credit card</label>
                                 </div>
                                 <div class="form-check">
-                                    <input id="debit" name="paymentMethod" type="radio" class="form-check-input">
+                                    <input id="debit" value="DEBIT_CARD" name="paymentMethod" type="radio" class="form-check-input">
                                     <label class="form-check-label" for="debit">Debit card</label>
                                 </div>
                                 <div class="form-check">
-                                    <input id="upi" name="paymentMethod" type="radio" class="form-check-input">
+                                    <input id="upi" value="UPI" name="paymentMethod" type="radio" class="form-check-input">
                                     <label class="form-check-label" for="upi">UPI</label>
                                 </div>
                                 <div class="form-check">
-                                    <input id="cod" name="paymentMethod" type="radio" class="form-check-input">
+                                    <input id="cod" value="CASH_ON_DELIVERY" name="paymentMethod" type="radio" class="form-check-input">
                                     <label class="form-check-label" for="cod">Cash on Delivery</label>
                                 </div>
+
                             </div>
                         </form>
                     </div>
@@ -167,11 +168,50 @@
                 </div>
 
                 <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary" id="placeOrderBtn" form="checkout-form">
+                    <button type="button" class="btn btn-primary" id="placeOrderBtn" form="checkout-form">
                         Place Order
                     </button>
                 </div>
             </div>
+
+            <!-- Order Success Modal -->
+            <div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content p-3 text-center">
+                        <div class="modal-header border-0">
+                            <h5 class="modal-title text-success">🎉 Order Successful!</h5>
+                        </div>
+                        <div class="modal-body">
+                            <p>Your order has been placed successfully.</p>
+                            <p><strong>Order ID:</strong> <span id="orderId"></span></p>
+                            <p><strong>Order Date:</strong> <span id="orderDate"></span></p>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Popup -->
+            <div class="modal fade" id="customAlertModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content rounded-3 shadow">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">⚠️ Validation Error</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body" id="customAlertMessage">
+                            Please fill in all required fields correctly.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
         </div>
     </div>
 </div>

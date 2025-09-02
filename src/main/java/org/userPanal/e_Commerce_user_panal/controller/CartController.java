@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 @Controller
 @RequestMapping("/cart")
 public class CartController {
@@ -60,12 +59,9 @@ public class CartController {
         } else if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
             infoMessage = "You are not logged in. Items in your cart will be saved when you log in.";
         }
-
-
         model.addAttribute("cartItems", cartItems);
         model.addAttribute("cartTotal", cartTotal);
         model.addAttribute("infoMessage", infoMessage);
-
 
         return "fragments/cart_content :: cartContentFragment";
 

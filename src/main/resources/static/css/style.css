@@ -81,6 +81,7 @@ h1, h2, h3, h4, h5, h6 {
 
 p {
   margin-top: 0;
+  color: black;
   margin-bottom: 1rem;
 }
 
@@ -9605,4 +9606,120 @@ a.text-dark:hover, a.text-dark:focus {
         position: relative; /* Keep if needed for positioned children */
     }
 
+/* Base Popup Styles */
+.custom-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background overlay */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Ensure it's on top of other content */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.custom-popup.custom-popup--success,
+.custom-popup.custom-popup--error,
+.custom-popup.custom-popup--info { /* Include if you added --info type */
+    opacity: 1;
+    visibility: visible;
+}
+
+.custom-popup-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+}
+
+/* Animation for when popup appears */
+.custom-popup.custom-popup--success .custom-popup-content,
+.custom-popup.custom-popup--error .custom-popup-content,
+.custom-popup.custom-popup--info .custom-popup-content {
+    transform: translateY(0);
+}
+
+.custom-popup-content p {
+    margin-bottom: 20px;
+    font-size: 1.1em;
+    color: #333;
+}
+
+.custom-popup-content button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.2s ease;
+}
+
+.custom-popup-content button:hover {
+    background-color: #0056b3;
+}
+
+/* --- Type-specific styles --- */
+
+/* Success Popup */
+.custom-popup--success .custom-popup-content {
+    border: 2px solid #28a745; /* Green border */
+}
+
+.custom-popup--success .custom-popup-content p {
+    color: #28a745; /* Green text */
+}
+
+.custom-popup--success .custom-popup-content button {
+    background-color: #28a745; /* Green button */
+}
+
+.custom-popup--success .custom-popup-content button:hover {
+    background-color: #218838;
+}
+
+/* Error Popup */
+.custom-popup--error .custom-popup-content {
+    border: 2px solid #dc3545; /* Red border */
+}
+
+.custom-popup--error .custom-popup-content p {
+    color: #dc3545; /* Red text */
+}
+
+.custom-popup--error .custom-popup-content button {
+    background-color: #dc3545; /* Red button */
+}
+
+.custom-popup--error .custom-popup-content button:hover {
+    background-color: #c82333;
+}
+
+/* Optional: Info Popup (if you used 'info' type) */
+.custom-popup--info .custom-popup-content {
+    border: 2px solid #17a2b8; /* Blue border */
+}
+
+.custom-popup--info .custom-popup-content p {
+    color: #17a2b8; /* Blue text */
+}
+
+.custom-popup--info .custom-popup-content button {
+    background-color: #17a2b8; /* Blue button */
+}
+
+.custom-popup--info .custom-popup-content button:hover {
+    background-color: #138496;
+}
 

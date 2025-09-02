@@ -10,6 +10,7 @@ import org.userPanal.e_Commerce_user_panal.dto.PlaceOrderRequest;
 import org.userPanal.e_Commerce_user_panal.model.*;
 import org.userPanal.e_Commerce_user_panal.repository.OrderRepository;
 import org.userPanal.e_Commerce_user_panal.repository.ProductRepository;
+import org.userPanal.e_Commerce_user_panal.repository.ShippingAddressRepository;
 import org.userPanal.e_Commerce_user_panal.repository.UserRepository;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -30,6 +31,9 @@ public class OrderService {
     private ProductRepository productRepository;
 
     @Autowired
+    private ShippingAddressRepository shippingAddressRepository;
+
+    @Autowired
     private CartService cartService;
 
 
@@ -44,7 +48,7 @@ public class OrderService {
     }
 
     @Transactional
-    public TblOrder placeOrder(String userMobile, PlaceOrderRequest request) {
+    public TblOrder placeOrder(String userMobile, PlaceOrderRequest request, HttpSession session) {
         TblUser user = userRepository.findByMobile(userMobile)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with mobile: " + userMobile));
 
@@ -54,44 +58,46 @@ public class OrderService {
             throw new IllegalArgumentException("Cannot place an order with an empty cart or zero total.");
         }
 
+
+        TblShippingAddress shippingAddress = new TblShippingAddress();
+        shippingAddress.setFirstName(request.getFirstName());
+        shippingAddress.setLastName(request.getLastName());
+        shippingAddress.setAddressLine1(request.getAddressLine1());
+        shippingAddress.setAddressLine2(request.getAddressLine2());
+        shippingAddress.setCity(request.getCity());
+        shippingAddress.setState(request.getState());
+        shippingAddress.setZipCode(request.getZipCode());
+        shippingAddress.setMobileNumber(request.getMobileNumber());
+        shippingAddress.setEmail(request.getEmail());
+        shippingAddress.setPaymentMethod(request.getPaymentMethod());
+
+        TblShippingAddress savedAddress = shippingAddressRepository.save(shippingAddress);
+
+
         TblOrder newOrder = new TblOrder();
         newOrder.setUser(user);
         newOrder.setOrderDate(LocalDateTime.now());
         newOrder.setOrderStatus(OrderStatus.PENDING);
         newOrder.setDisplayOrderNumber(generateRandom16DigitNumber());
-
-
-        newOrder.setFirstName(request.getFirstName());
-        newOrder.setLastName(request.getLastName());
-        newOrder.setAddressLine1(request.getAddressLine1());
-        newOrder.setAddressLine2(request.getAddressLine2());
-        newOrder.setCity(request.getCity());
-        newOrder.setState(request.getState());
-        newOrder.setZipCode(request.getZipCode());
-        newOrder.setMobileNumber(request.getMobileNumber());
-        newOrder.setEmail(request.getEmail());
-        newOrder.setPaymentMethod(request.getPaymentMethod());
+        newOrder.setShippingAddress(savedAddress);
 
         BigDecimal calculatedOrderTotal = BigDecimal.ZERO;
 
         for (TblCartItem cartItem : cartItems) {
-            TblProducts productId = cartItem.getProduct();
+            TblProducts product = productRepository.findById(cartItem.getProduct().getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found for ID: " + cartItem.getProduct().getId()));
 
-
-            if (productId == null) {
-                throw new IllegalArgumentException("Cart item DTO has a null product ID. Cannot place order.");
-            }
-
-            TblProducts product = productRepository.findById(productId).orElseThrow(()-> new IllegalArgumentException("product not found for ID: " + productId +  " in cart."));
             int orderedQuantity = cartItem.getQuantity();
 
-
-            if (product.getStock() == null || product.getStock() < orderedQuantity) {
-                throw new IllegalArgumentException("Insufficient stock for product: " + product.getProductName() +
-                        ". Available: " + product.getStock() + ", Ordered: " + orderedQuantity);
+            if (product.getQuantity() == null || product.getQuantity() < orderedQuantity) {
+                throw new IllegalArgumentException("Insufficient Quantity for product: " + product.getProductName() +
+                        ". Available: " + product.getQuantity() + ", Ordered: " + orderedQuantity);
             }
-            product.setStock(product.getStock() - orderedQuantity);
+
+
+            product.setQuantity(product.getQuantity() - orderedQuantity);
             productRepository.save(product);
+
 
             TblOrderItem orderItem = new TblOrderItem();
             orderItem.setProduct(product);
@@ -100,8 +106,8 @@ public class OrderService {
 
             newOrder.addOrderItem(orderItem);
 
-            calculatedOrderTotal = calculatedOrderTotal.add(BigDecimal.valueOf(product.getPrice()))
-                    .multiply(BigDecimal.valueOf(orderedQuantity)
+            calculatedOrderTotal = calculatedOrderTotal.add(
+                    BigDecimal.valueOf(product.getPrice()).multiply(BigDecimal.valueOf(orderedQuantity))
             );
         }
 
@@ -109,7 +115,8 @@ public class OrderService {
 
         TblOrder savedOrder = orderRepository.save(newOrder);
 
-        cartService.clearCart((HttpSession) user);
+
+        cartService.clearCart(session);
 
         return savedOrder;
     }

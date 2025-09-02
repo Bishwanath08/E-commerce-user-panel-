@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class PlaceOrderRequest {
+    private Long id;
+
     @NotBlank(message = "First name is required")
     private String firstName;
 
@@ -30,11 +32,11 @@ public class PlaceOrderRequest {
     private String state;
 
     @NotBlank(message = "Zip Code is required")
-    @Pattern(regexp = "^[0-9]{6}$", message = "Zip Code must be 6 digits") // Example for Indian Pincode
+    @Pattern(regexp = "^[0-9]{6}$", message = "Zip Code must be 6 digits")
     private String zipCode;
 
     @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be 10 digits") // Example for Indian Mobile
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be 10 digits")
     private String mobileNumber;
 
     @NotBlank(message = "Email is required")
