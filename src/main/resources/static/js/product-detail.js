@@ -79,18 +79,12 @@ document.addEventListener('DOMContentLoaded', function () {
                           quantity: quantity
                       };
 
-            // Get CSRF token from meta tags
-             const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-              const csrfHeaderName = document.querySelector('meta[name="_csrf_header"]')?.content;
+
 
               const headers = {
                   'Content-Type': 'application/json'
               };
-              if (csrfToken && csrfHeaderName) {
-                  headers[csrfHeaderName] = csrfToken;
-              } else {
-                  console.warn('[product-detail.js] CSRF token not found. POST request might fail.');
-              }
+
 
              fetch('/products/add-to-cart-ajax', {
                             method: 'POST',

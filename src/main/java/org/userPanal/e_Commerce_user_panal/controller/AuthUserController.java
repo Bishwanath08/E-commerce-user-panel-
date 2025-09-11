@@ -3,25 +3,21 @@ package org.userPanal.e_Commerce_user_panal.controller;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.userPanal.e_Commerce_user_panal.dto.*;
+import org.userPanal.e_Commerce_user_panal.exception.UserRegistrationException;
 import org.userPanal.e_Commerce_user_panal.jwt.JwtTokenUtil;
 import org.userPanal.e_Commerce_user_panal.model.TblUser;
 import org.userPanal.e_Commerce_user_panal.service.CartService;
 import org.userPanal.e_Commerce_user_panal.service.UserService;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,16 +45,18 @@ public class AuthUserController {
     public ResponseEntity<Map<String, String>> initiateRegistration(@Valid @RequestBody SignupRequest request) {
         Map<String, String> response = new HashMap<>();
         try {
-            userService.initiateSignupAndSendOtp(request);
-            response.put("message", "OTP sent to " + request.getMobileNumber() + ". Please enter OTP to complete registration.");
+                userService.initiateSignupAndSendOtp(request);
+            response.put("message", "OTP sent to " + request.getMobile() + ". Please enter OTP to complete registration.");
             return ResponseEntity.ok(response);
-        } catch (IllegalArgumentException e) {
+        } catch (UserRegistrationException e) {
             response.put("message", e.getMessage());
             return ResponseEntity.badRequest().body(response);
-        } catch (DataIntegrityViolationException e) {
-            response.put("message", "Email or username already exists.");
-            return ResponseEntity.badRequest().body(response);
+//        } catch (DataIntegrityViolationException e) {
+//            response.put("message", "Email or username already exists.");
+//            return ResponseEntity.badRequest().body(response);
         } catch (Exception e) {
+            System.err.println("An unexpected error occurred during registration initiation: " + e.getMessage());
+            e.printStackTrace();
             response.put("message", "Registration initiation failed: " + e.getMessage());
             return ResponseEntity.internalServerError().body(response);
         }
@@ -70,13 +68,12 @@ public class AuthUserController {
         Map<String, String> response = new HashMap<>();
 
         try {
-            TblUser newUser = userService.verifySignupOtp(request.getMobileNumber(), request.getOtp());
+            TblUser newUser = userService.verifySignupOtp(request.getMobile(), request.getOtp());
             response.put("message", "Registration successful! You are now logged in.");
             response.put("user", Map.of("username", newUser.getUsername(), "mobileNumber", newUser.getMobile()).toString());
             return ResponseEntity.ok(response);
 
         } catch (IllegalArgumentException e) {
-
             response.put("message", e.getMessage());
             return ResponseEntity.badRequest().body(response);
         } catch (UsernameNotFoundException e) {
@@ -89,13 +86,15 @@ public class AuthUserController {
         }
     }
 
+
+
     @PostMapping("/login/send-otp")
-    public ResponseEntity<Map<String, String>> initiateLogin(@RequestBody OtpRequest request) {
+    public ResponseEntity<Map<String, String>> initiateLogin(@Valid @RequestBody OtpRequest request) {
         Map<String, String> response = new HashMap<>();
 
         try {
-            userService.initiateLoginOtp(request.getMobileNumber());
-            response.put("message", "OTP sent to " + request.getMobileNumber() + ". Please verify.");
+            userService.initiateLoginOtp(request.getMobile());
+            response.put("message", "OTP sent to " + request.getMobile() + ". Please verify.");
             return ResponseEntity.ok(response);
         } catch (UsernameNotFoundException e) {
 
@@ -112,16 +111,16 @@ public class AuthUserController {
     public ResponseEntity<Map<String, Object>> verifyLoginOtp(@RequestBody LoginRequest request, HttpSession session) {
         Map<String, Object> response = new HashMap<>();
         try {
-            if (userService.validateLoginOtp(request.getMobileNumber(), request.getOtp())) {
+            if (userService.validateLoginOtp(request.getMobile(), request.getOtp())) {
 
-                UserDetails userDetails = userService.loadUserByUsername(request.getMobileNumber());
+                UserDetails userDetails = userService.loadUserByUsername(request.getMobile());
                 String token = jwtUtil.generateToken(userDetails);
 
                 Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null,
                         userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                TblUser loggedInUser = userService.findUserByMobile(request.getMobileNumber());
+                TblUser loggedInUser = userService.findUserByMobile(request.getMobile());
 
                 List<CartItemDto> sessionCartItem = cartService.getCartItemsForDisplay(session);
 
@@ -153,7 +152,6 @@ public class AuthUserController {
             response.put("message", "Login verification failed: " + e.getMessage());
             return ResponseEntity.internalServerError().body(response);
         }
-
     }
 
     @PostMapping("/resend-otp")

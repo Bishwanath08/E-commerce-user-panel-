@@ -44,6 +44,7 @@
                                     <fieldset class="forms_fieldset">
                                         <div class="forms_field">
                                             <input type="text" placeholder="Mobile Number" class="forms_field-input" id="loginIdentifier" required autofocus />
+                                            <span id="login-mobile-error" class="error-message"></span>
                                         </div>
                                         <div class="forms_field" id="loginOtpField" style="display: none;">
                                             <input type="text" placeholder="OTP" class="forms_field-input" id="loginOtp" />
@@ -63,34 +64,36 @@
                                     <fieldset class="forms_fieldset">
                                         <div class="forms_field">
                                             <input type="text" placeholder="Mobile Number" class="forms_field-input" id="signupIdentifier" required />
+                                            <span id="mobile-error" class="error-message"></span>
                                         </div>
                                         <div id="signup-details-fields">
                                             <div class="forms_field">
                                                 <input type="text" placeholder="Username" class="forms_field-input" id="signupUsername" required />
+                                                <span id="username-error" class="error-message"></span>
                                             </div>
                                             <div class="forms_field">
-                                                <input type="text" placeholder="Full Name" class="forms_field-input" id="signupName" required />
+                                                <input type="text" placeholder="Full Name" class="forms_field-input" id="signupFullName" required />
+                                                <span id="fullName-error" class="error-message"></span>
+
                                             </div>
                                             <div class="forms_field">
                                                 <input type="email" placeholder="Email" class="forms_field-input" id="signupEmail" required />
+                                                <span id="email-error" class="error-message"></span>
                                             </div>
                                             <div class="forms_field">
                                                 <input type="text" placeholder="Address" class="forms_field-input" id="signupAddress" />
+                                                <span id="address-error" class="error-message"></span>
                                             </div>
-<!--                                            <div class="forms_field">-->
-<!--                                                <input type="text" placeholder="City" class="forms_field-input" id="signupCity" />-->
-<!--                                            </div>-->
-<!--                                            <div class="forms_field">-->
-<!--                                                <input type="text" placeholder="Zip Code" class="forms_field-input" id="signupZipCode" />-->
-<!--                                            </div>-->
                                         </div>
                                         <div class="forms_field" id="signupOtpField" style="display: none;">
                                             <input type="text" placeholder="OTP" class="forms_field-input" id="signupOtp" />
+
                                         </div>
                                     </fieldset>
                                     <div class="forms_buttons">
                                         <button type="button" class="forms_buttons-forgot" id="signupResendOtp" style="display: none;">Resend OTP</button>
                                         <input type="submit" value="Sign up" class="forms_buttons-action" id="signupSubmit">
+                                        <button type="reset" >Reset form</button>
                                     </div>
                                 </form>
                             </div>

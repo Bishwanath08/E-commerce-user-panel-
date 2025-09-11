@@ -1,18 +1,16 @@
 package org.userPanal.e_Commerce_user_panal.service;
 
-import jakarta.transaction.Transactional;
+import jakarta.security.auth.message.AuthException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.userPanal.e_Commerce_user_panal.dto.SignupRequest;
 import org.userPanal.e_Commerce_user_panal.jwt.JwtTokenUtil;
 import org.userPanal.e_Commerce_user_panal.model.TblUser;
 import org.userPanal.e_Commerce_user_panal.repository.UserRepository;
-
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -28,9 +26,6 @@ public class UserService implements UserDetailsService {
     @Autowired
     private JwtTokenUtil jwtUtil;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
     private final Map<String, String> otpStore = new ConcurrentHashMap<>();
     private final Map<String, LocalDateTime> otpTimestamps = new ConcurrentHashMap<>();
     private final Map<String, SignupRequest> pendingSignupDetails = new ConcurrentHashMap<>();
@@ -39,7 +34,7 @@ public class UserService implements UserDetailsService {
 
    @Override
     public UserDetails loadUserByUsername(String mobileNumber) throws UsernameNotFoundException{
-       return userRepository.findByMobile(mobileNumber)
+           return userRepository.findByMobile(mobileNumber)
                .filter(TblUser::isVerified)
                .orElseThrow(() -> new UsernameNotFoundException
                        ("User not found or not verified: " + mobileNumber));
@@ -50,6 +45,7 @@ public class UserService implements UserDetailsService {
         String digits = "0123456789";
         StringBuilder otp = new StringBuilder(length);
         Random random = new Random();
+
         for (int i = 0; i < length; i++) {
             otp.append(digits.charAt(random.nextInt(digits.length())));
         }
@@ -58,64 +54,57 @@ public class UserService implements UserDetailsService {
 
 
     @Transactional
-    public TblUser initiateSignupAndSendOtp(SignupRequest request) {
-
-
-        if (userRepository.findByMobile(request.getMobileNumber()).isPresent()) {
-            throw new IllegalArgumentException("Mobile number is already registered.");
-        }
-
+    public void initiateSignupAndSendOtp(SignupRequest request)  {
+        String mobile = request.getMobile();
         String email = request.getEmail().toLowerCase().trim();
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new IllegalArgumentException("Email is already registered.");
+        String username = request.getUsername().toLowerCase().trim();
+
+      int  count = userRepository.checkExitingMobile(mobile);
+        if (count > 0 ) {
+            throw new IllegalArgumentException("Mobile already exists");
         }
 
+        TblUser user = new TblUser();
+            user.setMobile(mobile);
+            user.setEmail(email);
+            user.setFullName(request.getFullName());
+            user.setAddress(request.getAddress());
+            user.setUsername(username);
+            user.setIsDeleted(false);
+            user.setVerified(false);
 
-        TblUser newUser = new TblUser();
-        newUser.setMobile(request.getMobileNumber());
-        newUser.setFullName(request.getFullName());
-        newUser.setEmail(email);
-        newUser.setAddress(request.getAddress());
-        newUser.setUsername(request.getUsername());
-        newUser.setIsDeleted(false);
-         newUser.setVerified(false);
 
-        // 3. Generate and store OTP on the user entity
         String otp = generateOTP(4);
-        newUser.setOtp(otp);
-        newUser.setOtpGeneratedAt(LocalDateTime.now());
-        System.out.println("Sending Signup OTP to " + request.getMobileNumber() + ": " + otp);
+        user.setOtp(otp);
+        user.setOtpGeneratedAt(LocalDateTime.now());
+        System.out.println("Sending Signup OTP to " + request.getMobile() + ": " + otp);
+        userRepository.save(user);
 
-        try {
-            return userRepository.save(newUser);
-        } catch (DataIntegrityViolationException e) {
-            throw new IllegalArgumentException("Email or username already exists.");
-        }
+
     }
 
-
     @Transactional
-    public TblUser verifySignupOtp(String mobileNumber, String otpCode) {
-        Optional<TblUser> userOptional = userRepository.findByMobile(mobileNumber);
+    public TblUser verifySignupOtp(String mobile, String otpCode)  throws AuthException {
+        Optional<TblUser> userOptional = userRepository.findByMobile(mobile);
         if (userOptional.isEmpty()) {
-            throw new UsernameNotFoundException("User not found for OTP verification: " + mobileNumber);
+            throw new UsernameNotFoundException("User not found for OTP verification: " + mobile);
         }
         TblUser user = userOptional.get();
 
-        // Check if user is already verified
         if (user.isVerified()) {
             throw new IllegalArgumentException("User is already verified. Please log in.");
         }
 
-        // Validate OTP
         if (user.getOtp() == null || !user.getOtp().equals(otpCode)) {
             throw new IllegalArgumentException("Invalid OTP.");
         }
         if (user.getOtpGeneratedAt() == null || LocalDateTime.now().isAfter(user.getOtpGeneratedAt().plusMinutes(OTP_VALID_DURATION_MINUTES))) {
-            throw new IllegalArgumentException("OTP has expired.");
+            user.setOtp(null);
+            user.setOtpGeneratedAt(null);
+            userRepository.save(user);
+            throw new AuthException("OTP has expired. Please resend OTP.");
         }
 
-        // Mark user as verified and clear OTP
         user.setVerified(true);
         user.setOtp(null);
         user.setOtpGeneratedAt(null);
@@ -125,8 +114,8 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void resendRegistrationOtp(String mobileNumber) {
-        SignupRequest pendingRequest = pendingSignupDetails.get(mobileNumber);
+    public void resendRegistrationOtp(String mobile) {
+        SignupRequest pendingRequest = pendingSignupDetails.get(mobile);
         if (pendingRequest == null) {
 
             throw new IllegalArgumentException("No pending signup found. Please initiate signup first.");
@@ -134,10 +123,10 @@ public class UserService implements UserDetailsService {
 
 
         String otp = generateOTP(4);
-        otpStore.put(mobileNumber, otp);
-        otpTimestamps.put(mobileNumber, LocalDateTime.now());
+        otpStore.put(mobile, otp);
+        otpTimestamps.put(mobile, LocalDateTime.now());
 
-        System.out.println("Resending Registration OTP to " + mobileNumber + ": " + otp);
+        System.out.println("Resending Registration OTP to " + mobile + ": " + otp);
 
     }
 
@@ -170,14 +159,10 @@ public class UserService implements UserDetailsService {
             if (isOtpValid) {
                  user.setOtp(null);
                  user.setOtpGeneratedAt(null);
-
                  String webToken = jwtUtil.generateToken(user);
                  user.setWebSecurityToken(webToken);
-
                  userRepository.save(user);
-
                 System.out.println("Login successful. Token generated: " + webToken);
-
                 return true;
             }
         }
@@ -190,12 +175,10 @@ public class UserService implements UserDetailsService {
     }
 
 
-    public TblUser findUserByMobile(String mobileNumber) {
-        return userRepository.findByMobile(mobileNumber)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with mobile: " + mobileNumber));
+    public TblUser findUserByMobile(String mobile) {
+        return userRepository.findByMobile(mobile)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with mobile: " + mobile));
     }
-
-
     public TblUser findUserById(Long userId) {
         return null;
     }

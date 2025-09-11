@@ -81,6 +81,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
 
         return http.build();
     }
@@ -109,12 +111,12 @@ public class SecurityConfig implements WebMvcConfigurer {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        return mobile -> {
-            TblUser user = userRepository.findByMobile(mobile)
-                    .orElseThrow(() -> new UsernameNotFoundException("User not found with mobile: " + mobile));
+        return userName -> {
+            TblUser user = userRepository.findByUsername(userName)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found with userName : " + userName));
 
             if (user.getMobile() == null || user.getMobile().trim().isEmpty()) {
-                throw new UsernameNotFoundException("User mobile cannot be null or empty for user: " + mobile);
+                throw new UsernameNotFoundException("User mobile cannot be null or empty for user: " + userName);
             }
 
             return new MyUserDetails(user);

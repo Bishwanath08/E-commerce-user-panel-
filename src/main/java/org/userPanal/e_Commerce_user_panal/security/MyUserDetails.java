@@ -7,7 +7,6 @@ import org.userPanal.e_Commerce_user_panal.model.TblUser;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.stream.Collectors;
 
 
 public class MyUserDetails implements UserDetails {
@@ -18,8 +17,8 @@ public class MyUserDetails implements UserDetails {
         this.user = user;
     }
 
-    public Long getUserId() {
-        return user.getId();
+    public TblUser getUserId() {
+        return user;
     }
 
     @Override
@@ -40,7 +39,7 @@ public class MyUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getUsername();
+        return user.getMobile();
     }
 
     @Override

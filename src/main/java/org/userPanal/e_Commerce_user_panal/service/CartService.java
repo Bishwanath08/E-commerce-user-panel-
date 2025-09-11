@@ -36,10 +36,10 @@ public class CartService {
     @Autowired
     private CartRepository cartRepository;
 
-    private Long getCurrentUserId() {
+    private TblUser getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken)) {
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
             Object principal = authentication.getPrincipal();
             if (principal instanceof MyUserDetails) {
                 return ((MyUserDetails) principal).getUserId();
@@ -55,12 +55,12 @@ public class CartService {
                 && !(authentication instanceof AnonymousAuthenticationToken));
 
         if (isAuthenticated) {
-            Long userId = getCurrentUserId();
+            TblUser userId = getCurrentUserId();
             if (userId == null) {
                 return getSessionCartItems(session);
             }
 
-            List<TblCartItem> dbItems = cartRepository.findByUserId(userId);
+            List<TblCartItem> dbItems = cartRepository.findByUserId(userId.getId());
             List<CartItemDto> dtoList = new ArrayList<>();
             for (TblCartItem dbItem : dbItems) {
                 dtoList.add(convertToDto(dbItem));
@@ -104,42 +104,50 @@ public class CartService {
         if (itemPrice == null) itemPrice = 0.0;
 
         if (isAuthenticated) {
-
-            Long userId = getCurrentUserId();
-            TblUser user = userRepository.findById(userId)
+            TblUser userId = getCurrentUserId();
+            TblUser user = userRepository.findById(userId.getId())
                     .orElseThrow(() -> new IllegalArgumentException("User not found for authenticated ID: " + userId));
 
 
             TblCartItem existingItem = cartRepository.findByUserAndProduct(user, product).orElse(null);
 
             if (existingItem != null) {
-
-                existingItem.setQuantity(existingItem.getQuantity() + 1);
+                int newQty = existingItem.getQuantity() + quantityToAdd;
+                if (newQty >  product.getQuantity()) {
+                    newQty = product.getQuantity();
+                }
+                existingItem.setQuantity(newQty);
                 existingItem.setPrice(itemPrice);
                 cartRepository.save(existingItem);
+                System.out.println("Updated cart item for userId=" + userId + " productId=" + productId);
+
             } else {
                 TblCartItem newItem = new TblCartItem();
                 newItem.setUser(user);
                 newItem.setProduct(product);
-                newItem.setQuantity(1);
+                newItem.setQuantity(quantityToAdd);
                 newItem.setPrice(itemPrice);
                 newItem.setProductName(product.getProductName());
                 newItem.setProductImage(product.getImage());
-                cartRepository.save(newItem);
+                TblCartItem saved =  cartRepository.save(newItem);
+                System.out.println("New cart item saved with ID=" + saved.getId());
             }
         } else {
 
             List<CartItemDto> currentSessionCart = getSessionCartItems(session);
 
-            CartItemDto existingItem = null;
-            for (CartItemDto item : currentSessionCart) {
-                if (item.getProductId() != null && item.getProductId().equals(productId)) {
-                    existingItem = item;
-                    break;
-                }
-            }
+            CartItemDto existingItem = currentSessionCart.stream()
+                    .filter(item -> item.getProductId().equals(productId))
+                    .findFirst()
+                    .orElse(null);
+//            for (CartItemDto item : currentSessionCart) {
+//                if (item.getProductId() != null && item.getProductId().equals(productId)) {
+//                    existingItem = item;
+//                    break;
+//                }
+//            }
             if (existingItem != null) {
-                int newQty = existingItem.getQuantity();
+                int newQty = existingItem.getQuantity() + quantityToAdd;
                 if (newQty > product.getQuantity()) {
                     newQty = product.getQuantity();
                 }
@@ -167,8 +175,8 @@ public class CartService {
                 && !(authentication instanceof AnonymousAuthenticationToken));
 
         if (isAuthenticated) {
-            Long userId = getCurrentUserId();
-            TblUser user = userRepository.findById(userId)
+            TblUser userId = getCurrentUserId();
+            TblUser user = userRepository.findById(userId.getId())
                     .orElseThrow(() -> new IllegalArgumentException("User not found for authenticated ID: " + userId));
             TblProducts product = productRepository.findById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
@@ -235,8 +243,8 @@ public class CartService {
                 && !(authentication instanceof AnonymousAuthenticationToken));
 
         if (isAuthenticated) {
-            Long userId = getCurrentUserId();
-            TblUser user = userRepository.findById(userId)
+            TblUser userId = getCurrentUserId();
+            TblUser user = userRepository.findById(userId.getId())
                     .orElseThrow(() -> new IllegalArgumentException("User not found for authenticated ID: " + userId));
             TblProducts product = productRepository.findById(productId)
                     .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
@@ -271,9 +279,9 @@ public class CartService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         boolean isAuthenticated = (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken));
         if (isAuthenticated) {
-            Long userId = getCurrentUserId();
+            TblUser userId = getCurrentUserId();
             if (userId != null) {
-                cartRepository.deleteByUserId(userId);
+                cartRepository.deleteByUserId(userId.getId());
             }
         } else {
             session.removeAttribute("sessionCart");
@@ -390,12 +398,12 @@ public class CartService {
                 && !(authentication instanceof AnonymousAuthenticationToken));
 
         if (isAuthenticated) {
-            Long userId = getCurrentUserId();
+            TblUser userId = getCurrentUserId();
             if (userId == null) {
                 return Collections.emptyList();
             }
 
-            List<TblCartItem> dbItems = cartRepository.findByUserId(userId);
+            List<TblCartItem> dbItems = cartRepository.findByUserId(userId.getId());
             List<CartItemDto> dtoList = new ArrayList<>();
             for (TblCartItem dbItem : dbItems) {
                 dtoList.add(convertToDto(dbItem));

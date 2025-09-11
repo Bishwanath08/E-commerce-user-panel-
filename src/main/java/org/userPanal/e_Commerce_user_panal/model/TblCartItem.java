@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "user_cart_items", uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id",  "product_id" })})
+@Table(name = "user_cart_items")
 public class TblCartItem {
 
     @Id

@@ -418,4 +418,9 @@ margin-bottom: 290px;
     padding: 50px 45px;
   }
 }
+.error-message {
+  color: red;
+  font-size: 0.9em;
+  display: none;
+}
 

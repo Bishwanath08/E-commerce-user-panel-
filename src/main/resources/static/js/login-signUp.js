@@ -1,12 +1,12 @@
-// ====================================================================
-// DOMContentLoaded Listener - Main execution block for page load
-// ====================================================================
+// script.js (Frontend JavaScript)
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- State Variables ---
     let loginOtpSent = false;
     let currentLoginMobile = '';
     let signupOtpSent = false;
+    let currentSignupMobile = '';
 
     // --- DOM Elements ---
     const loginForm = document.getElementById('login-form');
@@ -20,11 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const signupIdentifierInput = document.getElementById('signupIdentifier');
     const signupUsernameInput = document.getElementById('signupUsername');
-    const signupNameInput = document.getElementById('signupName');
+    const signupFullNameInput = document.getElementById('signupFullName');
     const signupEmailInput = document.getElementById('signupEmail');
     const signupAddressInput = document.getElementById('signupAddress');
-    const signupCityInput = document.getElementById('signupCity');
-    const signupZipCodeInput = document.getElementById('signupZipCode');
 
     const signupOtpField = document.getElementById('signupOtpField');
     const signupOtpInput = document.getElementById('signupOtp');
@@ -86,11 +84,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetSignupForm() {
         if (signupIdentifierInput) signupIdentifierInput.value = '';
         if (signupUsernameInput) signupUsernameInput.value = '';
-        if (signupNameInput) signupNameInput.value = '';
+        if (signupFullNameInput) signupFullNameInput.value = '';
         if (signupEmailInput) signupEmailInput.value = '';
         if (signupAddressInput) signupAddressInput.value = '';
-        if (signupCityInput) signupCityInput.value = '';
-        if (signupZipCodeInput) signupZipCodeInput.value = '';
 
         if (signupOtpInput) signupOtpInput.value = '';
         if (signupOtpField) signupOtpField.style.display = 'none';
@@ -99,11 +95,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (signupIdentifierInput) signupIdentifierInput.readOnly = false;
         if (signupUsernameInput) signupUsernameInput.readOnly = false;
-        if (signupNameInput) signupNameInput.readOnly = false;
+        if (signupFullNameInput) signupFullNameInput.readOnly = false;
         if (signupEmailInput) signupEmailInput.readOnly = false;
         if (signupAddressInput) signupAddressInput.readOnly = false;
-        if (signupCityInput) signupCityInput.readOnly = false;
-        if (signupZipCodeInput) signupZipCodeInput.readOnly = false;
+
 
         signupOtpSent = false;
     }
@@ -122,10 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => window.location.href = '/auth-model', 1500);
             return;
         }
-
-        // Just redirect — do NOT call fetchAndRenderCheckoutPage here
-//        window.location.href = targetUrl;
     }
+
 
     // --- Update Header UI ---
     function updateAuthUI() {
@@ -139,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentUser) {
                 try {
                     const user = JSON.parse(currentUser);
-                    welcomeUsernameSpan.textContent = user.username || user.mobileNumber || 'Guest';
+                    welcomeUsernameSpan.textContent = user.username || user.mobile || 'Guest';
                 } catch {
                     welcomeUsernameSpan.textContent = 'User';
                 }
@@ -158,134 +151,267 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Login Logic ---
-    if (loginForm) {
-        loginForm.addEventListener('submit', async (event) => {
+     // --- Login Logic ---
+        if (loginForm && !loginForm.dataset.listenerAdded) {
+        loginForm.dataset.listenerAdded = 'true';
+
+            loginForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                window.clearMessages();
+
+                const mobile = loginIdentifierInput.value.trim();
+                if (!mobile) return window.displayMessage('Please enter your mobile number.', 'warning');
+
+                if (!loginOtpSent) {
+                    currentLoginMobile = mobile;
+                    try {
+                        window.displayMessage('Sending OTP...', 'info');
+                        const response = await fetch(`/api/auth/login/send-otp`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                    mobile
+                            })
+                        });
+
+                      let data = {};
+                          try {
+                              const text = await response.text();
+                              data = text ? JSON.parse(text) : {};
+                          } catch (jsonErr) {
+                              console.error('Failed to parse JSON:', jsonErr);
+                              window.displayMessage('Unexpected response from server.', 'danger');
+                              return;
+                          }
+
+
+                        if (response.ok) {
+                            window.displayMessage(data.message || 'OTP sent.', 'success');
+                            loginOtpSent = true;
+                            loginOtpField.style.display = 'block';
+                            loginResendOtpButton.style.display = 'inline-block';
+                            loginSubmitButton.value = 'Verify OTP & Login';
+                            loginIdentifierInput.readOnly = true;
+                        } else {
+                            window.displayMessage(data.message || 'Failed to send OTP.', 'danger');
+                        }
+                    } catch (err) {
+                        console.error('Error sending login OTP:', err);
+                        window.displayMessage('An error occurred. Please try again.', 'danger');
+                    }
+                } else {
+                    const otp = loginOtpInput.value.trim();
+                    if (!otp) return window.displayMessage('Please enter the OTP.', 'warning');
+
+                    try {
+                        window.displayMessage('Verifying OTP...', 'info');
+
+                         if (!currentLoginMobile || !otp) {
+                                return window.displayMessage('Mobile number or OTP missing.', 'warning');
+                            }
+
+                        const response = await fetch(`/api/auth/login/verify-otp`, {
+                            method: 'POST',
+                             headers: {
+                                        'Content-Type': 'application/json',
+
+                                    },
+                                    body: JSON.stringify({
+                                        mobile: currentLoginMobile,
+                                        otp: otp
+                                    })
+                        });
+
+                            // Parse JSON safely
+                            let data = {};
+                                try {
+                                    const text = await response.text();
+                                    data = text ? JSON.parse(text) : {};
+                                } catch (jsonErr) {
+                                    console.error('Failed to parse JSON:', jsonErr);
+                                    window.displayMessage('Unexpected response from server.', 'danger');
+                                    return;
+                                }
+
+
+                       if (response.ok && data.authToken) {
+                           // Save token in localStorage
+                           localStorage.setItem("authToken", data.authToken);
+
+                           if (data.user) localStorage.setItem("currentUser", JSON.stringify(data.user));
+
+                         window.displayMessage(data.message || 'Login successful!', 'success');
+
+                             updateAuthUI();
+
+                          setTimeout(() => {
+                                  window.location.href = "/cart/checkout-page";
+                              }, 150);
+                       } else {
+                        console.error("Login successful but no token received.");
+                           window.displayMessage(data.message || 'OTP verification failed.', 'danger');
+                       }
+
+                    } catch (err) {
+                        console.error('Error verifying OTP:', err);
+                        window.displayMessage('Verification failed. Try again.', 'danger');
+                    }
+                }
+            });
+        }
+
+   if (loginResendOtpButton) {
+           loginResendOtpButton.addEventListener('click', async () => {
+               window.clearMessages();
+               if (!currentLoginMobile) return window.displayMessage('Enter mobile first.', 'warning');
+
+               try {
+                   window.displayMessage('Resending OTP...', 'info');
+                   const response = await fetch(`/api/auth/resend-otp`, {
+                       method: 'POST',
+                       headers: { 'Content-Type': 'application/json' },
+                       body: JSON.stringify({ mobile: currentLoginMobile, type: 'login' })
+                   });
+                   let data = {};
+                       try {
+                           const text = await response.text();
+                           data = text ? JSON.parse(text) : {};
+                       } catch (jsonErr) {
+                           console.error('Failed to parse JSON:', jsonErr);
+                           window.displayMessage('Unexpected response from server.', 'danger');
+                           return;
+                       }
+
+
+                   if (response.ok) window.displayMessage(data.message || 'OTP resent!', 'success');
+                   else window.displayMessage(data.message || 'Failed to resend OTP.', 'danger');
+               } catch (err) {
+                   console.error('Error resending OTP:', err);
+                   window.displayMessage('An error occurred.', 'danger');
+               }
+           });
+   }
+
+    // --- Signup Logic ---
+    if (signupForm  && !signupForm.dataset.listenerAdded) {
+     signupForm.dataset.listenerAdded = 'true';
+
+        signupForm.addEventListener('submit', async (event) => {
+
             event.preventDefault();
             window.clearMessages();
 
-            const mobileNumber = loginIdentifierInput.value.trim();
-            if (!mobileNumber) return window.displayMessage('Please enter your mobile number.', 'warning');
+            const mobile = signupIdentifierInput.value.trim();
 
-            if (!loginOtpSent) {
-                currentLoginMobile = mobileNumber;
+            if (!mobile) return window.displayMessage('Please enter your mobile number.', 'warning');
+            if (!signupUsernameInput.value.trim()) return window.displayMessage('Username required.', 'warning');
+            if (!signupFullNameInput.value.trim()) return window.displayMessage('Full name required.', 'warning');
+            if (!signupEmailInput.value.trim()) return window.displayMessage('Email required.', 'warning');
+
+            if (!signupOtpSent) {
+                currentSignupMobile = mobile;
+                signupSubmitButton.disabled = true;
                 try {
                     window.displayMessage('Sending OTP...', 'info');
-                    const response = await fetch(`/api/auth/login/send-otp`, {
+                    const response = await fetch(`/api/auth/signup/send-otp`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ mobileNumber })
+                        body: JSON.stringify({
+                            mobile,
+                            username: signupUsernameInput.value.trim(),
+                            fullName: signupFullNameInput.value.trim(),
+                            email: signupEmailInput.value.trim(),
+                            address: signupAddressInput.value.trim()
+
+                        })
                     });
 
-                  let data = {};
-                      try {
-                          const text = await response.text();
-                          data = text ? JSON.parse(text) : {};
-                      } catch (jsonErr) {
-                          console.error('Failed to parse JSON:', jsonErr);
-                          window.displayMessage('Unexpected response from server.', 'danger');
-                          return;
-                      }
-
+                    const data = await response.json();
 
                     if (response.ok) {
                         window.displayMessage(data.message || 'OTP sent.', 'success');
-                        loginOtpSent = true;
-                        loginOtpField.style.display = 'block';
-                        loginResendOtpButton.style.display = 'inline-block';
-                        loginSubmitButton.value = 'Verify OTP & Login';
-                        loginIdentifierInput.readOnly = true;
+                        signupOtpSent = true;
+                        signupOtpField.style.display = 'block';
+                        signupResendOtpButton.style.display = 'inline-block';
+                        signupSubmitButton.value = 'Verify OTP & Sign Up';
+                        signupIdentifierInput.readOnly = true;
+                        signupUsernameInput.readOnly = true;
+                        signupFullNameInput.readOnly = true;
+                        signupEmailInput.readOnly = true;
+                        signupAddressInput.readOnly = true;
+
                     } else {
+                    console.log("Validation error response:", data);
+                    if (typeof data === 'object' && !Array.isArray(data)) {
+                        Object.keys(data).forEach(field => {
+                            const errorElement = document.getElementById(`${field}-error`);
+                            if (errorElement) {
+                                errorElement.innerText = data[field];
+                                errorElement.style.display = "block";
+                            }
+                        });
+                    }
                         window.displayMessage(data.message || 'Failed to send OTP.', 'danger');
                     }
                 } catch (err) {
-                    console.error('Error sending login OTP:', err);
+                    console.error('Error sending signup OTP:', err);
                     window.displayMessage('An error occurred. Please try again.', 'danger');
-                }
+                }finally{
+                 signupSubmitButton.disabled = false;
+                 }
             } else {
-                const otp = loginOtpInput.value.trim();
+                const otp = signupOtpInput.value.trim();
                 if (!otp) return window.displayMessage('Please enter the OTP.', 'warning');
 
                 try {
                     window.displayMessage('Verifying OTP...', 'info');
-
-                     if (!currentLoginMobile || !otp) {
-                            return window.displayMessage('Mobile number or OTP missing.', 'warning');
-                        }
-
-                    const response = await fetch(`/api/auth/login/verify-otp`, {
+                    const response = await fetch(`/api/auth/signup/verify-otp`, {
                         method: 'POST',
-                         headers: {
-                                    'Content-Type': 'application/json',
-
-                                },
-                                body: JSON.stringify({
-                                    mobileNumber: currentLoginMobile,
-                                    otp: otp
-                                })
+                        headers: { 'Content-Type': 'application/json' , },
+                        body: JSON.stringify({
+                            mobile: currentSignupMobile,
+                            otp: otp
+                        })
                     });
 
-                        // Parse JSON safely
-                        let data = {};
-                            try {
-                                const text = await response.text();
-                                data = text ? JSON.parse(text) : {};
-                            } catch (jsonErr) {
-                                console.error('Failed to parse JSON:', jsonErr);
-                                window.displayMessage('Unexpected response from server.', 'danger');
-                                return;
-                            }
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        window.displayMessage(data.message || 'Registration successful! Please login.', 'success');
 
 
-                   if (response.ok && data.authToken) {
-                       // Save token in localStorage
-                       localStorage.setItem("authToken", data.authToken);
-
-                       if (data.user) localStorage.setItem("currentUser", JSON.stringify(data.user));
-
-                     window.displayMessage(data.message || 'Login successful!', 'success');
-
-                         updateAuthUI();
-
-                      setTimeout(() => {
-                              window.location.href = "/cart/checkout-page";
-                          }, 150);
-                   } else {
-                    console.error("Login successful but no token received.");
-                       window.displayMessage(data.message || 'OTP verification failed.', 'danger');
-                   }
-
+                        // Redirect to login form
+                        setTimeout(() => {
+                            showLoginForm();
+                        }, 150);
+                    } else {
+                        window.displayMessage(data.message || 'OTP verification failed.', 'danger');
+                    }
                 } catch (err) {
-                    console.error('Error verifying OTP:', err);
+                    console.error('Error verifying signup OTP:', err);
                     window.displayMessage('Verification failed. Try again.', 'danger');
                 }
             }
         });
     }
 
-    if (loginResendOtpButton) {
-        loginResendOtpButton.addEventListener('click', async () => {
+    if (signupResendOtpButton) {
+        signupResendOtpButton.addEventListener('click', async () => {
             window.clearMessages();
-            if (!currentLoginMobile) return window.displayMessage('Enter mobile first.', 'warning');
+            if (!currentSignupMobile) return window.displayMessage('Enter mobile first.', 'warning');
+
 
             try {
                 window.displayMessage('Resending OTP...', 'info');
-                const response = await fetch(`/api/auth/resend-otp`, {
+                const response = await fetch(`/api/auth/resend-otp`, { // Assuming you have a resend-otp endpoint
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mobileNumber: currentLoginMobile, type: 'login' })
+                    body: JSON.stringify({
+                        mobile: currentSignupMobile,
+                        type: 'signup' // Indicate it's for signup
+                    })
                 });
-                let data = {};
-                    try {
-                        const text = await response.text();
-                        data = text ? JSON.parse(text) : {};
-                    } catch (jsonErr) {
-                        console.error('Failed to parse JSON:', jsonErr);
-                        window.displayMessage('Unexpected response from server.', 'danger');
-                        return;
-                    }
-
-
+                const data = await response.json();
                 if (response.ok) window.displayMessage(data.message || 'OTP resent!', 'success');
                 else window.displayMessage(data.message || 'Failed to resend OTP.', 'danger');
             } catch (err) {
@@ -295,13 +421,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Initial setup ---
-    resetLoginForm();
-    resetSignupForm();
-    updateAuthUI();
+     // --- Initial setup ---
+        resetLoginForm();
+        resetSignupForm();
+        updateAuthUI();
 
     // --- Direct checkout access ---
     if (window.location.pathname === '/cart/checkout-page') {
         redirectToTarget('/cart/checkout-page');
     }
+
 });

@@ -26,8 +26,8 @@ public class TblProducts {
     private String productName;
 
     @NotNull(message = "Price cannot be null")
-    @DecimalMin(value = "0.01", message = "Price must be greater than 0.01")
-    @Digits(integer = 10, fraction = 2, message = "Invalid price format")
+//    @DecimalMin(value = "0.01", message = "Price must be greater than 0.01")
+//    @Digits(integer = 10, fraction = 2, message = "Invalid price format")
     @Column(name = "price")
     private Double price;
 

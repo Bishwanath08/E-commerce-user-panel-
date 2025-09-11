@@ -1,7 +1,6 @@
 package org.userPanal.e_Commerce_user_panal.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
@@ -9,7 +8,6 @@ import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -27,7 +25,7 @@ public class TblUser  implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", unique = true, nullable = false)
+    @Column(name = "name", nullable = false)
     @NotBlank(message = "firstName cannot be empty")
     private  String fullName;
 
@@ -37,8 +35,7 @@ public class TblUser  implements UserDetails {
 
     @Column(name="email", unique = true, nullable = false)
     @NotEmpty(message = "Email cannot be empty")
-    @Email(message = "Invalid email format")
-    @Pattern(regexp = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$", message = "Invalid email address.")
+    @Pattern(regexp = "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$", message = "Invalid email address format.")
     String email;
 
 
@@ -53,7 +50,7 @@ public class TblUser  implements UserDetails {
 
     @Column(name="mobile", unique = true, nullable = false)
     @NotBlank(message = "Mobile number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Please provide valid mobile number.")
+    @Pattern(regexp = "^[0-9]{10}$", message = "Please provide valid 10 digits mobile number.")
     String mobile;
 
     @Column(name="is_deleted")
@@ -66,10 +63,7 @@ public class TblUser  implements UserDetails {
     LocalDateTime otpGeneratedAt;
 
     private boolean isVerified;
-
-
     private String webSecurityToken;
-
     private String address;
     private String city;
     private String zipCode;
@@ -96,6 +90,4 @@ public class TblUser  implements UserDetails {
     public String getUsername() {
         return mobile;
     }
-
-
 }

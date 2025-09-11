@@ -34,25 +34,19 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler  {
                                         HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
 
-        HttpSession session = request.getSession(false); // Don't create new session
+        HttpSession session = request.getSession(false);
         if (session != null && authentication.getPrincipal() instanceof MyUserDetails userDetails) {
-            Long userId = userDetails.getUserId();
+            TblUser userId = userDetails.getUserId();
             if (userId != null) {
-                // Fetch session cart items
+
                 List<CartItemDto> sessionCartItems = cartService.getCartItemsForDisplay(session);
-
                 if (!sessionCartItems.isEmpty()) {
-                    // Load the user from DB
-                    TblUser user = userService.findUserById(userId);
-
+                    TblUser user = userService.findUserById(userId.getId());
                     List<CartItemDto> sessionCart = (List<CartItemDto>) session.getAttribute("SESSION_CART_KEY");
-
                     cartService.mergeSessionCartToUserCart(sessionCart, session ,user);
                 }
             }
         }
-
-        // ✅ Redirect to homepage or desired path
         response.sendRedirect(request.getContextPath() + "/cart/checkout");
     }
 }

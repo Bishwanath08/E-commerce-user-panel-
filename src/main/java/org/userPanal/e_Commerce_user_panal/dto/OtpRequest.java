@@ -6,6 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class OtpRequest {
-    private String mobileNumber;
+    private String mobile;
     private String otp;
 }

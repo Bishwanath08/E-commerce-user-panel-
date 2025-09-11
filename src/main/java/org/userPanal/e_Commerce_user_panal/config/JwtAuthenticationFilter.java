@@ -19,6 +19,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.userPanal.e_Commerce_user_panal.jwt.JwtTokenUtil;
+import org.userPanal.e_Commerce_user_panal.service.UserService;
 
 
 import java.io.IOException;
@@ -31,9 +32,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtTokenUtil jwtTokenUtil;
 
+//    @Autowired
+//    @Lazy
+//    private UserDetailsService userDetailsService;
+
     @Autowired
     @Lazy
-    private UserDetailsService userDetailsService;
+    private UserService userService;
 
 
     @Override
@@ -56,13 +61,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
             if (mobileNumber != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(mobileNumber);
+                UserDetails userDetails = userService.loadUserByUsername(mobileNumber);
 
                 if (jwtTokenUtil.isTokenValid(jwt, userDetails)) {
-                    UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    usernamePasswordAuthenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails, null, userDetails.getAuthorities()
+                            );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
+
             }
 
         } catch (Exception e) {
