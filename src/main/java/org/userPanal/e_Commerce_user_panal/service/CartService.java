@@ -147,7 +147,7 @@ public class CartService {
 //                }
 //            }
             if (existingItem != null) {
-                int newQty = existingItem.getQuantity() + quantityToAdd;
+                int newQty = existingItem.getQuantity();
                 if (newQty > product.getQuantity()) {
                     newQty = product.getQuantity();
                 }
@@ -426,7 +426,7 @@ public class CartService {
 
         logger.debug("Attempting to retrieve cart items for user ID: {}", user.getId());
 
-        List<TblCartItem> items = cartRepository.findByUser(user);
+        List<TblCartItem> items = cartRepository.findByUserWithProduct(user);
 
         items.forEach(item -> logger.debug(
                 "TblCartItem ID: {}, ProductID: {}, Quantity: {}",

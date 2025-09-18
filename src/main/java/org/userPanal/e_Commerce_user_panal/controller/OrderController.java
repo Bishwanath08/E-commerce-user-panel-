@@ -1,6 +1,7 @@
 package org.userPanal.e_Commerce_user_panal.controller;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,14 +39,14 @@ import java.util.stream.Collectors;
         private JwtTokenUtil jwtTokenUtil;
 
         @PostMapping("/place")
-        public ResponseEntity<Map<String, Object>> placeOrder(
+        public ResponseEntity<Map<String, Object>> placeOrder(@Valid
                 @RequestHeader(value = "Authorization", required = false) String authHeader,
                 @RequestBody PlaceOrderRequest placeOrderRequest, HttpSession session) {
 
             Map<String, Object> response = new HashMap<>();
 
             try {
-                if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                if (authHeader == null || !authHeader.startsWith("Bearer")) {
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                             .body(Map.of("message", "Authorization header missing or invalid"));
                 }

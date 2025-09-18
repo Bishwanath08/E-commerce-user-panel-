@@ -5,7 +5,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.userPanal.e_Commerce_user_panal.Enum.OrderStatus;
-import org.userPanal.e_Commerce_user_panal.dto.CartItemDto;
 import org.userPanal.e_Commerce_user_panal.dto.PlaceOrderRequest;
 import org.userPanal.e_Commerce_user_panal.model.*;
 import org.userPanal.e_Commerce_user_panal.repository.OrderRepository;
@@ -77,7 +76,7 @@ public class OrderService {
         TblOrder newOrder = new TblOrder();
         newOrder.setUser(user);
         newOrder.setOrderDate(LocalDateTime.now());
-        newOrder.setOrderStatus(OrderStatus.PENDING);
+        newOrder.setOrderStatus(OrderStatus.CONFIRMED);
         newOrder.setDisplayOrderNumber(generateRandom16DigitNumber());
         newOrder.setShippingAddress(savedAddress);
 

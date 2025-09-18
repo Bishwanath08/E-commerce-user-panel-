@@ -90,7 +90,7 @@ public class CartController {
         }
 
         TblUser user = userService.findUserByMobile(mobile);
-        List<CartItemDto> cartItems = cartService.getCartItemsDtoForUser(user);
+        List<CartItemDto> cartItems = cartService.  getCartItemsDtoForUser(user);
         BigDecimal cartTotal = cartService.getCartTotalForUser(user);
 
         if (cartItems.isEmpty() || cartTotal.compareTo(BigDecimal.ZERO) == 0) {

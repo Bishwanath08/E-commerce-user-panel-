@@ -34,10 +34,10 @@ public class TblProducts {
     @Size(max = 1000, message = "Description cannot exceed 1000 characters")
     private String description;
 
-    @NotNull(message = "Discount Price is required.")
+//    @NotNull(message = "Discount Price is required.")
     @Min(value = 0, message = "Discount cannot be negative")
     @Max(value = 100, message = "Discount cannot exceed 100%")
-    private Double discount;
+    private Double discount = 0.0;
 
     @NotNull(message = "Quantity is required")
     @Min(value = 0, message = "Quantity cannot be negative")
